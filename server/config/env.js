@@ -30,8 +30,20 @@ export const env = {
   adminEmail: process.env.ADMIN_EMAIL || '',
   adminPassword: process.env.ADMIN_PASSWORD || '',
   // Cron expression for the low-stock check (jobs/lowStockCron.job.js).
-  // Unset uses the module's own demo-friendly default (every minute).
+  // Unset uses the module's own default (every 15 minutes).
   lowStockCronSchedule: process.env.LOW_STOCK_CRON_SCHEDULE || '',
+  // Public demo deployment: one-click demo accounts, catalogue bootstrap on
+  // startup and a daily data reset. Never enable it for a real shop.
+  demoMode: process.env.DEMO_MODE === 'true',
+  demoResetCronSchedule: process.env.DEMO_RESET_CRON_SCHEDULE || '',
+  demoResetTimezone: process.env.DEMO_RESET_TIMEZONE || 'Asia/Kolkata',
+  // Serve the built web client (client/dist) from the API process, so the
+  // site and the API share one origin and the session cookie is first-party.
+  serveClient: process.env.SERVE_CLIENT === 'true',
+  // Number of reverse proxies in front of the app (1 on Render, Railway,
+  // Heroku and similar). Without it every visitor shares the proxy's IP and
+  // the rate limiter would lock everyone out together.
+  trustProxy: Number(process.env.TRUST_PROXY) || 0,
 };
 
 export const isProduction = env.nodeEnv === 'production';

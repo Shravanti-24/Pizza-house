@@ -1,6 +1,7 @@
 import { connectDB, disconnectDB } from '../config/db.js';
 import Ingredient from '../models/Ingredient.js';
 import Inventory from '../models/Inventory.js';
+import { isRunAsScript } from './runAsScript.js';
 
 /**
  * Idempotent inventory bootstrap. Run with `npm run seed:inventory` after
@@ -18,7 +19,7 @@ import Inventory from '../models/Inventory.js';
  * overwrites real admin-entered stock levels.
  */
 
-const DEMO_STOCK = {
+export const DEMO_STOCK = {
   'classic-crust': { quantity: 50, threshold: 10 },
   'thin-crust': { quantity: 45, threshold: 10 },
   'cheese-burst': { quantity: 30, threshold: 8 },
@@ -46,19 +47,19 @@ const DEMO_STOCK = {
 const DEFAULT_STOCK = { quantity: 30, threshold: 10 };
 const UNIT = 'portion';
 
-async function seedInventory({ reset = false } = {}) {
-  await connectDB();
-
+/**
+ * Creates any missing inventory record and, with `reset`, restores every
+ * existing one to its demo stock level. Expects an open database
+ * connection; used by this script, the demo bootstrap and the daily demo
+ * reset. Returns null when the catalogue has not been seeded yet.
+ */
+export async function syncInventory({ reset = false } = {}) {
   const ingredients = await Ingredient.find({});
-  if (ingredients.length === 0) {
-    console.warn('[seed:inventory] No ingredients found. Run `npm run seed:catalogue` first.');
-    await disconnectDB();
-    return;
-  }
+  if (ingredients.length === 0) return null;
 
   let created = 0;
   let alreadyExisted = 0;
-  let reset_ = 0;
+  let resetCount = 0;
 
   for (const ingredient of ingredients) {
     const demo = DEMO_STOCK[ingredient.slug] || DEFAULT_STOCK;
@@ -73,7 +74,7 @@ async function seedInventory({ reset = false } = {}) {
         existing.lowStockAlertSent = false;
         existing.lowStockAlertSentAt = null;
         await existing.save();
-        reset_ += 1;
+        resetCount += 1;
       }
       continue;
     }
@@ -99,16 +100,31 @@ async function seedInventory({ reset = false } = {}) {
     }
   }
 
+  return { created, alreadyExisted, reset: resetCount };
+}
+
+async function seedInventory({ reset = false } = {}) {
+  await connectDB();
+
+  const result = await syncInventory({ reset });
+  if (!result) {
+    console.warn('[seed:inventory] No ingredients found. Run `npm run seed:catalogue` first.');
+    await disconnectDB();
+    return;
+  }
+
   console.log(
-    `[seed:inventory] Created ${created} inventory record(s), ${alreadyExisted} already existed` +
-      (reset ? `, ${reset_} reset to full demo stock.` : '.'),
+    `[seed:inventory] Created ${result.created} inventory record(s), ${result.alreadyExisted} already existed` +
+      (reset ? `, ${result.reset} reset to full demo stock.` : '.'),
   );
   await disconnectDB();
 }
 
-const reset = process.argv.includes('--reset');
+if (isRunAsScript(import.meta.url)) {
+  const reset = process.argv.includes('--reset');
 
-seedInventory({ reset }).catch((error) => {
-  console.error('[seed:inventory] Failed:', error);
-  process.exitCode = 1;
-});
+  seedInventory({ reset }).catch((error) => {
+    console.error('[seed:inventory] Failed:', error);
+    process.exitCode = 1;
+  });
+}

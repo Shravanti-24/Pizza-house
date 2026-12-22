@@ -1,6 +1,7 @@
 import { connectDB, disconnectDB } from '../config/db.js';
 import Ingredient from '../models/Ingredient.js';
 import Pizza from '../models/Pizza.js';
+import { isRunAsScript } from './runAsScript.js';
 
 /**
  * Idempotent catalogue bootstrap. Run with `npm run seed:catalogue`.
@@ -184,19 +185,29 @@ async function upsertPizzas(ingredientsBySlug) {
   }
 }
 
+/**
+ * Upserts every ingredient and ready-made pizza. Expects an open database
+ * connection; used by this script and by the demo bootstrap on startup.
+ */
+export async function upsertCatalogue() {
+  const ingredientsBySlug = await upsertIngredients();
+  await upsertPizzas(ingredientsBySlug);
+  return { ingredients: ingredientsBySlug.size, pizzas: PIZZAS.length };
+}
+
 async function seedCatalogue() {
   await connectDB();
 
-  const ingredientsBySlug = await upsertIngredients();
-  console.log(`[seed:catalogue] Upserted ${ingredientsBySlug.size} ingredients.`);
-
-  await upsertPizzas(ingredientsBySlug);
-  console.log(`[seed:catalogue] Upserted ${PIZZAS.length} pizza varieties.`);
+  const { ingredients, pizzas } = await upsertCatalogue();
+  console.log(`[seed:catalogue] Upserted ${ingredients} ingredients.`);
+  console.log(`[seed:catalogue] Upserted ${pizzas} pizza varieties.`);
 
   await disconnectDB();
 }
 
-seedCatalogue().catch((error) => {
-  console.error('[seed:catalogue] Failed:', error);
-  process.exitCode = 1;
-});
+if (isRunAsScript(import.meta.url)) {
+  seedCatalogue().catch((error) => {
+    console.error('[seed:catalogue] Failed:', error);
+    process.exitCode = 1;
+  });
+}
