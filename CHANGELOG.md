@@ -4,6 +4,33 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-22
+
+Ready for a public deployment.
+
+### Added
+
+- Demo mode (`DEMO_MODE=true`): "Try the demo" buttons that sign visitors into
+  a shared customer or kitchen-admin account without sign-up, a startup
+  bootstrap that seeds an empty database, and a daily reset of orders, visitor
+  accounts and stock. `npm run seed:demo:reset` runs the reset by hand.
+- One-origin deployment (`SERVE_CLIENT=true`): the API serves the built web
+  client, so the session cookie is first-party in every browser, including
+  Safari.
+- A Render Blueprint (`render.yaml`) and a step-by-step deployment guide.
+
+### Fixed
+
+- Rate limiting behind a hosting proxy: with `TRUST_PROXY` set, each visitor
+  is limited by their own address instead of everyone sharing the proxy's.
+- Security headers now allow Razorpay Checkout's script and frame, so payment
+  works when the client is served by the API.
+
+### Security
+
+- Updated dependencies to clear every known vulnerability in production
+  packages, including two critical ones.
+
 ## [1.0.0] - 2026-10-13
 
 First complete release: ordering, payment, fulfilment and inventory all work

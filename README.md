@@ -85,7 +85,7 @@ any request and emails a single consolidated alert when something newly runs low
 | Payments   | Razorpay (test mode), INR                                |
 | Email      | Resend — verification, password reset, low-stock alerts  |
 | Scheduling | node-cron                                                |
-| Testing    | Vitest, Supertest, React Testing Library — 169 tests     |
+| Testing    | Vitest, Supertest, React Testing Library — 183 tests     |
 | Tooling    | npm workspaces, ESLint, Prettier, GitHub Actions, Docker |
 
 ## Quick start
@@ -147,13 +147,16 @@ The ones without a safe default:
 | `RAZORPAY_KEY_ID` / `_SECRET`    | Test-mode payment keys                               |
 | `RESEND_API_KEY` / `EMAIL_FROM`  | Transactional email                                  |
 | `LOW_STOCK_CRON_SCHEDULE`        | Defaults to every 15 minutes; `* * * * *` for a demo |
+| `SERVE_CLIENT`                   | `true` to serve the web client from the API process  |
+| `TRUST_PROXY`                    | Proxies in front of the app; `1` on most hosts       |
+| `DEMO_MODE`                      | `true` for a public demo (see Deployment)            |
 
 No secrets are committed to this repository.
 
 ## Testing
 
 ```bash
-npm test             # 108 API tests + 61 web client tests
+npm test             # 117 API tests + 66 web client tests
 npm run test:server
 npm run test:client
 ```
@@ -192,16 +195,57 @@ fit and why, **[docs/API.md](docs/API.md)** for every endpoint.
 
 ## Deployment
 
-Two services and a database:
+The simplest setup is **one Render web service plus a free MongoDB Atlas
+cluster**. The API also serves the built web client, so the site and the API
+share one address: the session cookie stays first-party (Safari blocks the
+cross-site kind) and no CORS setup is needed. The repository ships a Render
+Blueprint, [`render.yaml`](render.yaml), that describes the service.
 
-- **Web client** — any static host. `npm run build`, publish `client/dist`, and
-  set `VITE_API_URL` to the deployed API's `/api` URL at build time.
-- **API** — any Node host running `npm start`. Set every variable from
-  `server/.env.example`, with `NODE_ENV=production` (which also switches the
-  session cookie to `Secure` + `SameSite=None`, required for a cross-origin
-  frontend) and `CLIENT_URL` pointing at the deployed web client.
-- **Database** — MongoDB Atlas or any reachable instance; run the seeds once
-  against it.
+1. **Database.** Create a free (M0) cluster on
+   [MongoDB Atlas](https://www.mongodb.com/cloud/atlas), add a database user,
+   allow access from anywhere (`0.0.0.0/0`, since free hosts have no fixed IP)
+   and copy the connection string.
+2. **Web service.** On [Render](https://render.com), choose **New → Blueprint**,
+   pick this repository and fill in the values it asks for: `MONGO_URI`,
+   `CLIENT_URL` (the service's own `https://….onrender.com` address, used in
+   email links), the `ADMIN_*` block and, optionally, the Razorpay test keys
+   and the Resend key. `JWT_SECRET` is generated for you.
+3. **First boot.** With `DEMO_MODE=true` (the Blueprint's default) the server
+   seeds the catalogue, stock and demo accounts into an empty database by
+   itself. To create your own admin account as well, run `npm run seed:admin`
+   once from your machine with the same `MONGO_URI` and `ADMIN_*` values.
+4. **Optional: keep it awake.** Render's free tier sleeps after 15 minutes
+   without traffic, and the first visit after that takes about a minute. A free
+   uptime monitor that requests `/api/health` every few minutes keeps it awake
+   (and keeps the scheduled jobs running).
+
+### Demo mode
+
+`DEMO_MODE=true` turns a deployment into a public demo:
+
+- **"Try the demo" buttons** on the home and login pages sign visitors into a
+  shared customer or kitchen-admin account, with no sign-up or email step.
+  These accounts have no usable password; `POST /api/demo/login` is the only
+  way in, and it returns `404` when demo mode is off.
+- **A daily reset** (04:00 India time by default) clears every order, removes
+  accounts visitors registered and restocks every ingredient, so the demo
+  always starts clean. `npm run seed:demo:reset` runs the same reset by hand.
+
+Never enable demo mode for a real shop.
+
+### Other hosts
+
+- **Same pattern elsewhere:** any Node host works. Build with
+  `npm ci --include=dev && npm run build`, start with `npm start`, and set
+  `NODE_ENV=production`, `SERVE_CLIENT=true` and `TRUST_PROXY=1` (the number of
+  proxies in front of the app, needed so rate limiting sees each visitor's
+  real address).
+- **Split frontend and API:** publish `client/dist` to a static host with
+  `VITE_API_URL` set at build time, and run the API on its own. Prefer a
+  static host that can proxy `/api` to the API, so the cookie stays
+  first-party; a cross-site API works in Chrome but not in Safari.
+- **Docker:** see Quick start. The Compose stack puts nginx in front of the API
+  on one origin, the same way.
 
 Nothing hardcodes `localhost`: hosts, origins and credentials are all
 environment-driven, so the same code runs locally and deployed.

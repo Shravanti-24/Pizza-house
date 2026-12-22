@@ -4,7 +4,7 @@ name: pizza-house
 #
 #   cp server/.env.example server/.env   # fill in JWT_SECRET and the admin block
 #   docker compose up --build
-#   docker compose exec api npm run seed --workspace @pizza-house/server
+#   docker compose exec api npm run seed
 #
 # The web client is then on http://localhost:8080.
 

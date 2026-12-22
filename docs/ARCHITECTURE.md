@@ -1,7 +1,9 @@
 # Architecture
 
 Two deployable units and a database. The web client is a static Vite bundle; the
-API is a stateless Express process; MongoDB holds all state. Nothing is shared
+API is a stateless Express process; MongoDB holds all state. In production the
+API can also serve the client bundle (`SERVE_CLIENT=true`), so both run as one
+service on one origin. Nothing is shared
 in process memory between requests except the low-stock scheduler, which is
 deliberately tied to the API process lifetime.
 
