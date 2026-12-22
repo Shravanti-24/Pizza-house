@@ -9,9 +9,35 @@ low.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](.nvmrc)
 
+**Live demo: <https://pizza-house-0wtw.onrender.com>**
+
 ![The Pizza House landing page](docs/screenshots/01-landing.png)
 
 ---
+
+## Try the live demo
+
+Open <https://pizza-house-0wtw.onrender.com>. No sign-up is needed:
+
+- **Try it as a customer** signs you into a shared demo account. Order a house
+  pizza or build your own, then pay in Razorpay **test mode**: no real money
+  moves. Use one of Razorpay's
+  [test UPI IDs or cards](https://razorpay.com/docs/payments/payments/test-upi-details/).
+  After payment, the order page tracks the kitchen stages live.
+- **Try the kitchen admin** (on the admin login page) opens the admin side:
+  move paid orders through the kitchen and edit stock.
+
+Some things to know about the hosted demo:
+
+- It runs on Render's free plan, which sleeps after 15 minutes without
+  visitors. **The first visit after that takes about a minute** to wake up.
+- The database lives inside the service and is reseeded on every wake-up, so
+  orders and new accounts don't persist. It also resets daily at 04:00 IST.
+- Everyone shares the same demo accounts, so you may see other visitors'
+  orders.
+- The demo sends no real email. Sign-up with email verification, password
+  reset and the low-stock alert emails work in a full setup with a Resend key
+  (see [Configuration](#configuration)); on the demo they are only logged.
 
 ## Why this exists
 
