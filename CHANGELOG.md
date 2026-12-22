@@ -17,7 +17,10 @@ Ready for a public deployment.
 - One-origin deployment (`SERVE_CLIENT=true`): the API serves the built web
   client, so the session cookie is first-party in every browser, including
   Safari.
-- A Render Blueprint (`render.yaml`) and a step-by-step deployment guide.
+- A built-in temporary database (`EMBEDDED_DB=true`): with no `MONGO_URI`,
+  the server starts its own MongoDB, so a demo needs no database account.
+- A one-click "Deploy to Render" Blueprint (`render.yaml`) that needs no
+  values filled in; `CLIENT_URL` falls back to Render's own service address.
 
 ### Fixed
 

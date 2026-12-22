@@ -1,13 +1,23 @@
 # Render Blueprint: one free web service that serves both the API and the
-# built web client from a single origin. Create it from the Render dashboard
-# with New -> Blueprint. Values marked `sync: false` are asked for on creation.
+# built web client from a single origin, as a self-contained public demo.
+# Create it with the "Deploy to Render" button in the README (or New ->
+# Blueprint). Nothing needs filling in: with no MONGO_URI the service starts a
+# temporary built-in database and seeds it, and without Razorpay keys checkout
+# explains that payments aren't configured.
+#
+# Optional, in the service's Environment settings afterwards:
+#   MONGO_URI                                 keep data across restarts
+#   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET      enable test-mode checkout
+#   ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD   your own admin account
+#   RESEND_API_KEY                            send real emails
 services:
   - type: web
     name: pizza-house
     runtime: node
     plan: free
     region: singapore
-    # Vite is a dev dependency, so the build installs them explicitly.
+    # Vite is a dev dependency, so the build installs them explicitly. The
+    # install also downloads the MongoDB binary the built-in database uses.
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
@@ -22,21 +32,7 @@ services:
         value: '1'
       - key: DEMO_MODE
         value: 'true'
+      - key: EMBEDDED_DB
+        value: 'true'
       - key: JWT_SECRET
         generateValue: true
-      - key: MONGO_URI
-        sync: false
-      - key: CLIENT_URL
-        sync: false
-      - key: ADMIN_NAME
-        sync: false
-      - key: ADMIN_EMAIL
-        sync: false
-      - key: ADMIN_PASSWORD
-        sync: false
-      - key: RAZORPAY_KEY_ID
-        sync: false
-      - key: RAZORPAY_KEY_SECRET
-        sync: false
-      - key: RESEND_API_KEY
-        sync: false

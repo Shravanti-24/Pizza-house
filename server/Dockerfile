@@ -3,6 +3,9 @@
 FROM node:22-alpine
 
 ENV NODE_ENV=production
+# Compose runs a real MongoDB, so the built-in demo database's binary is
+# never needed in this image.
+ENV MONGOMS_DISABLE_POSTINSTALL=1
 WORKDIR /app
 
 # Manifests first, so a code-only change reuses the dependency layer.

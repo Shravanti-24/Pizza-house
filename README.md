@@ -138,18 +138,19 @@ non-admin account.
 Every variable is documented in `server/.env.example` and `client/.env.example`.
 The ones without a safe default:
 
-| Variable                         | Why it matters                                       |
-| -------------------------------- | ---------------------------------------------------- |
-| `MONGO_URI`                      | Database connection string                           |
-| `JWT_SECRET`                     | Signs session cookies — long and random              |
-| `CLIENT_URL`                     | CORS origin, and the base for links inside emails    |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | The seeded admin account; also where alerts are sent |
-| `RAZORPAY_KEY_ID` / `_SECRET`    | Test-mode payment keys                               |
-| `RESEND_API_KEY` / `EMAIL_FROM`  | Transactional email                                  |
-| `LOW_STOCK_CRON_SCHEDULE`        | Defaults to every 15 minutes; `* * * * *` for a demo |
-| `SERVE_CLIENT`                   | `true` to serve the web client from the API process  |
-| `TRUST_PROXY`                    | Proxies in front of the app; `1` on most hosts       |
-| `DEMO_MODE`                      | `true` for a public demo (see Deployment)            |
+| Variable                         | Why it matters                                        |
+| -------------------------------- | ----------------------------------------------------- |
+| `MONGO_URI`                      | Database connection string                            |
+| `JWT_SECRET`                     | Signs session cookies — long and random               |
+| `CLIENT_URL`                     | CORS origin, and the base for links inside emails     |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | The seeded admin account; also where alerts are sent  |
+| `RAZORPAY_KEY_ID` / `_SECRET`    | Test-mode payment keys                                |
+| `RESEND_API_KEY` / `EMAIL_FROM`  | Transactional email                                   |
+| `LOW_STOCK_CRON_SCHEDULE`        | Defaults to every 15 minutes; `* * * * *` for a demo  |
+| `SERVE_CLIENT`                   | `true` to serve the web client from the API process   |
+| `TRUST_PROXY`                    | Proxies in front of the app; `1` on most hosts        |
+| `DEMO_MODE`                      | `true` for a public demo (see Deployment)             |
+| `EMBEDDED_DB`                    | `true` to start a temporary MongoDB if no `MONGO_URI` |
 
 No secrets are committed to this repository.
 
@@ -195,29 +196,35 @@ fit and why, **[docs/API.md](docs/API.md)** for every endpoint.
 
 ## Deployment
 
-The simplest setup is **one Render web service plus a free MongoDB Atlas
-cluster**. The API also serves the built web client, so the site and the API
-share one address: the session cookie stays first-party (Safari blocks the
-cross-site kind) and no CORS setup is needed. The repository ships a Render
-Blueprint, [`render.yaml`](render.yaml), that describes the service.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Shravanti-24/Pizza-house)
 
-1. **Database.** Create a free (M0) cluster on
-   [MongoDB Atlas](https://www.mongodb.com/cloud/atlas), add a database user,
-   allow access from anywhere (`0.0.0.0/0`, since free hosts have no fixed IP)
-   and copy the connection string.
-2. **Web service.** On [Render](https://render.com), choose **New → Blueprint**,
-   pick this repository and fill in the values it asks for: `MONGO_URI`,
-   `CLIENT_URL` (the service's own `https://….onrender.com` address, used in
-   email links), the `ADMIN_*` block and, optionally, the Razorpay test keys
-   and the Resend key. `JWT_SECRET` is generated for you.
-3. **First boot.** With `DEMO_MODE=true` (the Blueprint's default) the server
-   seeds the catalogue, stock and demo accounts into an empty database by
-   itself. To create your own admin account as well, run `npm run seed:admin`
-   once from your machine with the same `MONGO_URI` and `ADMIN_*` values.
-4. **Optional: keep it awake.** Render's free tier sleeps after 15 minutes
-   without traffic, and the first visit after that takes about a minute. A free
-   uptime monitor that requests `/api/health` every few minutes keeps it awake
-   (and keeps the scheduled jobs running).
+The button above creates a complete public demo on Render's free tier, with
+nothing to fill in: sign in to Render, click **Deploy Blueprint**, and wait for
+the build. The repository's Blueprint, [`render.yaml`](render.yaml), describes
+one web service that:
+
+- **serves the API and the built web client from one address,** so the session
+  cookie stays first-party (Safari blocks the cross-site kind) and no CORS
+  setup is needed;
+- **starts its own temporary MongoDB** (`EMBEDDED_DB=true`) when no `MONGO_URI`
+  is set, and seeds the catalogue, stock and demo accounts into it on boot;
+- **runs in demo mode** (below), and generates its own `JWT_SECRET`.
+
+Render's free tier sleeps after 15 minutes without traffic, and the first visit
+after that takes about a minute. Because the built-in database lives inside the
+service, **each restart or sleep starts the demo afresh**. That suits a demo; to
+keep data, add these in the service's **Environment** settings at any time:
+
+| Add                                             | To                                                          |
+| ----------------------------------------------- | ----------------------------------------------------------- |
+| `MONGO_URI` (a free MongoDB Atlas M0 cluster)   | Keep orders and accounts across restarts                    |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`       | Turn on test-mode checkout (otherwise payment says 503)     |
+| `ADMIN_NAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Your own admin account (`npm run seed:admin` against Atlas) |
+| `RESEND_API_KEY`                                | Send real emails                                            |
+
+For Atlas, allow access from anywhere (`0.0.0.0/0`), since free hosts have no
+fixed IP. A free uptime monitor that requests `/api/health` every few minutes
+keeps the service awake and its scheduled jobs running.
 
 ### Demo mode
 

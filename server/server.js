@@ -6,11 +6,11 @@ import { startDemoResetJob } from './jobs/demoReset.job.js';
 import { bootstrapDemoData } from './services/demo.service.js';
 
 async function start() {
-  await connectDB();
+  const connection = await connectDB();
 
   // A fresh demo database needs no manual seeding: the catalogue, stock and
   // demo accounts are created on first boot.
-  if (env.demoMode && env.mongoUri) {
+  if (env.demoMode && connection) {
     const { seededCatalogue } = await bootstrapDemoData();
     console.log(
       `[demo] Demo mode on${seededCatalogue ? ' - seeded the catalogue into an empty database' : ''}.`,
