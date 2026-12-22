@@ -4,6 +4,7 @@ import AuthLayout from '../layouts/AuthLayout';
 import TextField from '../components/TextField';
 import Button from '../components/Button';
 import Alert from '../components/Alert';
+import DemoAccess from '../components/DemoAccess';
 import { useAuth } from '../hooks/useAuth';
 import { extractErrorMessage } from '../utils/errors';
 import { validateEmail } from '../utils/validators';
@@ -80,6 +81,7 @@ export default function AdminLogin() {
           Log in as admin
         </Button>
       </form>
+      <DemoAccess roles={['admin']} className="mt-6" />
     </AuthLayout>
   );
 }

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import Button from '../components/Button';
+import DemoAccess from '../components/DemoAccess';
 
 const FEATURES = [
   { icon: '🍕', label: 'Build your own pizza' },
@@ -78,6 +79,8 @@ export default function Home() {
             </Link>
           )}
         </div>
+
+        {!user && <DemoAccess className="mt-8 w-full max-w-md" />}
 
         <dl className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {FEATURES.map((feature) => (

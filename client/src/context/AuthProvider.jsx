@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as authService from '../services/auth.service';
+import * as demoService from '../services/demo.service';
 import { AuthContext } from './authContext';
 
 /**
@@ -52,6 +53,12 @@ export function AuthProvider({ children }) {
     return res.data.data.user;
   }, []);
 
+  const demoLogin = useCallback(async (role) => {
+    const res = await demoService.demoLogin(role);
+    setUser(res.data.data.user);
+    return res.data.data.user;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await authService.logout();
@@ -61,8 +68,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, isLoading, login, adminLogin, logout, refresh: loadCurrentUser }),
-    [user, isLoading, login, adminLogin, logout, loadCurrentUser],
+    () => ({ user, isLoading, login, adminLogin, demoLogin, logout, refresh: loadCurrentUser }),
+    [user, isLoading, login, adminLogin, demoLogin, logout, loadCurrentUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

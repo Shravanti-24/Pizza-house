@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+env:
+  # The built-in demo database's MongoDB binary is never used in CI.
+  MONGOMS_DISABLE_POSTINSTALL: '1'
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

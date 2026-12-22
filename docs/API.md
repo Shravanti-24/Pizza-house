@@ -97,6 +97,18 @@ Content-Type: application/json
 
 ---
 
+## Demo — `/demo`
+
+Present on every deployment; `POST /login` works only when the server runs with
+`DEMO_MODE=true` and returns `404` otherwise.
+
+| Method | Path      | Access | Purpose                                                                            |
+| ------ | --------- | ------ | ---------------------------------------------------------------------------------- |
+| `GET`  | `/status` | —      | `{ enabled }`: whether demo mode is on                                             |
+| `POST` | `/login`  | —      | `{ role: "customer" \| "admin" }`: sign in to a shared demo account (rate limited) |
+
+---
+
 ## Catalogue — `/pizzas`, `/ingredients`
 
 | Method | Path                     | Access | Purpose                                                |

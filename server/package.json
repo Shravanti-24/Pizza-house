@@ -1,6 +1,6 @@
 {
   "name": "@pizza-house/server",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Pizza House platform API server",
   "main": "server.js",
@@ -19,6 +19,7 @@
     "seed:inventory:reset": "node seed/seedInventory.js --reset",
     "seed:reset:orders": "node seed/resetOrders.js",
     "seed:reset:users": "node seed/resetUsers.js",
+    "seed:demo:reset": "node seed/resetDemo.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -32,6 +33,7 @@
     "express-validator": "^7.3.2",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
+    "mongodb-memory-server": "^12.1.0",
     "mongoose": "^9.10.0",
     "morgan": "^1.12.1",
     "node-cron": "^4.6.0",

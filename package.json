@@ -1,6 +1,6 @@
 {
   "name": "pizza-house",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Full-stack pizza ordering platform with a custom pizza builder, server-verified Razorpay payments, atomic inventory deduction and live order tracking",
   "license": "MIT",
